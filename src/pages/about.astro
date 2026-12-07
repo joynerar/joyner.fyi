@@ -1,7 +1,159 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const profiles = [
+  { name: 'LinkedIn', description: 'Professional experience and credentials', href: 'https://www.linkedin.com/in/ajoyner154/', address: 'linkedin.com/in/ajoyner154' },
+  { name: 'GitHub', description: 'Technical projects and repositories', href: 'https://github.com/joynerar', address: 'github.com/joynerar' },
+];
 ---
-<Base title="About">
-  <div class="page-intro"><h1>About</h1><p>Adam Joyner’s personal site for photography and projects.</p></div>
-  <p class="copy-note">Placeholder bio. A personal introduction will go here.</p>
+<Base title="About" description="Meet Adam Joyner, a technology professional, photographer, and musician based in Northeast Ohio.">
+  <header class="page-intro">
+    <h1>Hey, I’m Adam.</h1>
+    <p>I’m a technology professional, photographer, and musician based in Northeast Ohio. Whether I’m engineering software, behind a camera, or playing guitar, I enjoy building, creating, and continually learning.</p>
+  </header>
+
+  <div class="about-sections">
+    <section aria-labelledby="engineering">
+      <h2 id="engineering">Engineering &amp; Technology</h2>
+      <div class="prose">
+        <p>My professional background spans software engineering, cloud infrastructure, DevOps, and cybersecurity, with experience at <a href="https://www.keyfactor.com/">Keyfactor</a> and Microsoft Azure certifications.</p>
+        <p>I attended <a href="https://miamioh.edu/">Miami University</a>, where my work included interdisciplinary software development and contributions to published scientific research.</p>
+        <p>Outside of work, I maintain a personal home lab where I experiment with self-hosted services, networking, containerization, automation, and emerging technologies.</p>
+        <p>I’m particularly interested in building reliable systems, simplifying complex processes, and maintaining ownership of my digital infrastructure.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="photography">
+      <h2 id="photography">Photography</h2>
+      <div class="prose">
+        <p>Photography is one of my primary creative outlets. I enjoy exploring different perspectives, experimenting with composition and light, and capturing moments that might otherwise go unnoticed.</p>
+        <a class="text-link" href="/photography/">View the gallery <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="music">
+      <h2 id="music">Music</h2>
+      <div class="prose">
+        <p>Music has been part of my life for over two decades. I’m a guitarist and performing musician, playing both solo acoustic shows and with a band.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="site">
+      <h2 id="site">About This Site</h2>
+      <div class="prose">
+        <p>Joyner.fyi is my personal corner of the internet. It’s a place to share technical projects, photography, personal interests, and occasionally write about things I’ve learned along the way.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="profiles">
+      <h2 id="profiles">Find Me Elsewhere</h2>
+      <ul class="profile-list">
+        {profiles.map(({ name, description, href, address }) => (
+          <li>
+            <a class="profile-card" href={href}>
+              <strong>{name} <span class="profile-arrow" aria-hidden="true">↗</span></strong>
+              <span>{description}</span>
+              <small>{address}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
 </Base>
+
+<style>
+  .about-sections {
+    max-width: 1040px;
+  }
+
+  .about-sections section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 16px clamp(24px, 5vw, 64px);
+    border-top: 1px solid var(--line);
+    padding-block: clamp(24px, 4vw, 46px);
+  }
+
+  .about-sections section:last-child {
+    padding-bottom: 0;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .prose {
+    color: var(--muted);
+  }
+
+  .prose p {
+    margin: 0;
+  }
+
+  .prose p + p,
+  .prose .text-link {
+    margin-top: 1em;
+  }
+
+  .prose a {
+    color: var(--accent);
+  }
+
+  .prose .text-link {
+    display: inline-block;
+  }
+
+  .text-link:hover {
+    text-decoration: underline;
+  }
+
+  .profile-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .profile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 16px;
+    border: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .profile-card:hover {
+    border-color: var(--accent);
+  }
+
+  .profile-card > span,
+  .profile-card small {
+    color: var(--muted);
+  }
+
+  .profile-card small {
+    margin-top: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-arrow {
+    color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .about-sections section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .profile-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
