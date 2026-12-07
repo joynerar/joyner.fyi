@@ -1,0 +1,21 @@
+---
+import type { Photo } from '../lib/photos';
+interface Props {
+  photo: Photo;
+  sizes: string;
+  eager?: boolean;
+}
+const { photo, sizes, eager = false } = Astro.props;
+const fallback = photo.variants.find(({ width }) => width >= 960) ?? photo.variants.at(-1)!;
+---
+<img
+  src={fallback.src}
+  srcset={photo.variants.map(({ src, width }) => src + ' ' + width + 'w').join(', ')}
+  sizes={sizes}
+  width={fallback.width}
+  height={fallback.height}
+  alt={photo.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+/>

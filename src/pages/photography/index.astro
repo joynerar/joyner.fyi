@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import AlbumCard from '../../components/AlbumCard.astro';
+import { albums } from '../../lib/photos';
+---
+<Base title="Photography">
+  <div class="page-intro"><h1>Photography</h1>
+    {albums.some(({ placeholder }) => placeholder) && <p>Albums marked as samples contain placeholder photography.</p>}
+  </div>
+  <section class="album-grid" aria-label="Photography albums">{albums.map((album) => <AlbumCard album={album} />)}</section>
+</Base>

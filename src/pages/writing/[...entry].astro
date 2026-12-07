@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { blogEnabled } from '../../site';
+
+export async function getStaticPaths() {
+  if (!blogEnabled) return [];
+  const posts = (await getCollection('writing', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+  return [
+    { params: { entry: undefined }, props: { posts, post: undefined } },
+    ...posts.map((post) => ({ params: { entry: post.id }, props: { posts, post } })),
+  ];
+}
+
+const { posts, post } = Astro.props as { posts: CollectionEntry<'writing'>[]; post?: CollectionEntry<'writing'> };
+const Content = post ? (await render(post)).Content : undefined;
+---
+<Base title={post?.data.title ?? 'Writing'} description={post?.data.description}>
+  <div class="page-intro"><h1>{post?.data.title ?? 'Writing'}</h1></div>
+  {Content ? <article class="prose"><Content /></article> : <ul>{posts.map((item) => <li><a href={'/writing/' + item.id + '/'}>{item.data.title}</a></li>)}</ul>}
+</Base>

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import AlbumCard from '../components/AlbumCard.astro';
+import { albums, featuredAlbum } from '../lib/photos';
+---
+<Base>
+  <section class="hero">
+    <div class="hero-image">
+      {featuredAlbum && <Photo photo={featuredAlbum.photos[0]} sizes="(max-width: 1240px) 94vw, 1200px" eager />}
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">Photography portfolio</p>
+      <h1>Adam Joyner</h1>
+      <a class="button" href="/photography/">Explore photography <span aria-hidden="true">↗</span></a>
+    </div>
+    {featuredAlbum?.placeholder && <span class="image-note">Sample photograph</span>}
+  </section>
+  <section class="section" aria-labelledby="selected">
+    <div class="section-heading">
+      <h2 id="selected">Selected photography</h2>
+      <a class="text-link" href="/photography/">All albums <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="album-grid">{albums.slice(0, 2).map((album) => <AlbumCard album={album} />)}</div>
+  </section>
+</Base>

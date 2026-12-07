@@ -1,0 +1,8 @@
+{
+  "slug": "weekend-walk",
+  "title": "Weekend Walk",
+  "description": "Replace with a short note about this album.",
+  "photos": [
+    { "file": "Lightroom-export-01.jpg", "id": "morning-light", "alt": "Replace with a description of the photograph." }
+  ]
+}

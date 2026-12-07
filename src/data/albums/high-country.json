@@ -1,0 +1,68 @@
+{
+  "slug": "high-country",
+  "title": "High Country",
+  "description": "A sample landscape album for the portfolio layout.",
+  "placeholder": true,
+  "photos": [
+    {
+      "id": "mountain-ridge",
+      "alt": "Jagged mountain peaks rise above a green valley under a cloudy sky.",
+      "credit": {
+        "label": "Sample photograph from Unsplash",
+        "url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b"
+      },
+      "variants": [
+        {
+          "src": "/photos/high-country/mountain-ridge-480-3eea14af66a5b5bc.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "src": "/photos/high-country/mountain-ridge-960-51f6eaeaf0f247e6.webp",
+          "width": 960,
+          "height": 640
+        },
+        {
+          "src": "/photos/high-country/mountain-ridge-1600-01b1da916f79253e.webp",
+          "width": 1600,
+          "height": 1067
+        },
+        {
+          "src": "/photos/high-country/mountain-ridge-2200-9cfdd79d4daed45b.webp",
+          "width": 2200,
+          "height": 1467
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "alt": "Tall conifers cover a wooded hillside in soft light.",
+      "credit": {
+        "label": "Sample photograph from Unsplash",
+        "url": "https://images.unsplash.com/photo-1448375240586-882707db888b"
+      },
+      "variants": [
+        {
+          "src": "/photos/high-country/forest-480-d57fe8bc939ff51a.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "src": "/photos/high-country/forest-960-17b8dacf73c1384a.webp",
+          "width": 960,
+          "height": 640
+        },
+        {
+          "src": "/photos/high-country/forest-1600-0a8adf184941ec43.webp",
+          "width": 1600,
+          "height": 1067
+        },
+        {
+          "src": "/photos/high-country/forest-2200-fbfacde64e566a61.webp",
+          "width": 2200,
+          "height": 1467
+        }
+      ]
+    }
+  ]
+}

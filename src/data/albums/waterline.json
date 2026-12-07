@@ -1,0 +1,38 @@
+{
+  "slug": "waterline",
+  "title": "Waterline",
+  "description": "A sample waterscape album for the portfolio layout.",
+  "placeholder": true,
+  "photos": [
+    {
+      "id": "open-water",
+      "alt": "Blue ocean waves stretch toward a pale horizon.",
+      "credit": {
+        "label": "Sample photograph from Unsplash",
+        "url": "https://images.unsplash.com/photo-1518837695005-2083093ee35b"
+      },
+      "variants": [
+        {
+          "src": "/photos/waterline/open-water-480-be73cbd26174552f.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "src": "/photos/waterline/open-water-960-57fde3abcfb9ba44.webp",
+          "width": 960,
+          "height": 640
+        },
+        {
+          "src": "/photos/waterline/open-water-1600-85074627c5d97680.webp",
+          "width": 1600,
+          "height": 1067
+        },
+        {
+          "src": "/photos/waterline/open-water-2200-2e4e2b4e32a7db6d.webp",
+          "width": 2200,
+          "height": 1467
+        }
+      ]
+    }
+  ]
+}
