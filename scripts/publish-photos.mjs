@@ -32,7 +32,7 @@ async function publish() {
       throw new Error('Each photo needs an image filename, a unique lowercase id, and descriptive alt text.');
     }
     if (credit && (typeof credit.label !== 'string' || !credit.label.trim() || new URL(credit.url).protocol !== 'https:')) {
-      throw new Error('Photo credits require a label and an HTTPS URL.');
+      throw new Error('Photo creditsxx require a label and an HTTPS URL.');
     }
     ids.add(id);
   }
