@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Music" description="Music by Adam Joyner, including solo acoustic performances and Harbor Static.">
+  <header class="page-intro">
+    <h1>Music</h1>
+    <p>I play guitar, bass, and piano, and I sing. I perform solo acoustic shows and play with Harbor Static.</p>
+  </header>
+
+  <section class="band" aria-labelledby="harbor-static">
+    <h2 id="harbor-static">Harbor Static</h2>
+    <p class="copy-note">We play rock and alternative covers from the ’90s and early 2000s.</p>
+    <a class="text-link" href="https://www.ashleyboycemusic.com/harbor-static">
+      Set list and booking <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+</Base>
+
+<style>
+  .band {
+    max-width: 1040px;
+    border-top: 1px solid var(--line);
+    padding-top: clamp(24px, 4vw, 46px);
+  }
+</style>

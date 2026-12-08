@@ -6,7 +6,13 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '../styles/site.css';
 import { blogEnabled } from '../site';
 const { title, description = 'Photography and projects by Adam Joyner.' } = Astro.props;
-const links = [['Photography', '/photography/'], ['Projects', '/projects/'], ['About', '/about/'], ...(blogEnabled ? [['Writing', '/writing/']] : [])];
+const links = [
+  ['Photography', '/photography/'],
+  ['Music', '/music/'],
+  ['Projects', '/projects/'],
+  ['About', '/about/'],
+  ...(blogEnabled ? [['Writing', '/writing/']] : []),
+];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
