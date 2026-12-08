@@ -15,7 +15,7 @@ pnpm preview
 pnpm deploy:dry
 ```
 
-The photography pages read their album manifests from `src/data/albums/`. The first photo is the album cover. The home hero uses `high-country` when present, then falls back to the first album. The sample albums use [Unsplash](https://unsplash.com/license) placeholder images, with source links beneath the photos. Replace or remove the sample manifests and their corresponding `public/photos/` directories when your own albums are ready. Update the placeholder bio in `src/pages/about.astro` and add project descriptions in `src/pages/projects.astro`.
+The photography pages read their album manifests from `src/data/albums/`. The first photo is the album cover. The sample albums use [Unsplash](https://unsplash.com/license) placeholder images, with source links beneath the photos. Replace or remove the sample manifests and their corresponding `public/photos/` directories when your own albums are ready. Update the bio in `src/pages/about.astro` and add credential or project details in `src/pages/professional.astro`.
 
 ## Publish a Lightroom Cloud album
 
@@ -52,4 +52,4 @@ References: [Astro on Cloudflare Workers](https://developers.cloudflare.com/work
 
 ## Enable writing later
 
-Add Markdown under `src/content/writing/` using the sample frontmatter. Set `draft: false` only for posts ready to publish, then set `blogEnabled` to `true` in `src/site.ts`. Until then the build emits no writing routes and navigation omits Writing. Keep unpublished or sensitive drafts out of a public source repository.
+Add Markdown under `src/content/writing/` using the sample frontmatter. Set `draft: false` only for posts ready to publish, then set `blogEnabled` to `true` in `src/site.ts`. This builds the writing routes and adds a Writing link on the Professional page. Keep unpublished or sensitive drafts out of a public source repository.

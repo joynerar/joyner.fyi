@@ -16,5 +16,3 @@ export type Album = {
 export const albums = Object.values(
   import.meta.glob<Album>('../data/albums/*.json', { eager: true, import: 'default' }),
 );
-
-export const featuredAlbum = albums.find(({ slug }) => slug === 'high-country') ?? albums[0];

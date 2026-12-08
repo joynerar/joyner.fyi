@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import { blogEnabled } from '../site';
+---
+<Base title="Professional" description="Adam Joyner’s work in cloud architecture, Microsoft Azure credentials, and interests in cryptography and PKI.">
+  <header class="page-intro">
+    <h1>Professional</h1>
+    <p>I’m a cloud architect with a background in software engineering, cloud infrastructure, DevOps, and cybersecurity. My technical interests include cryptography and public key infrastructure (PKI).</p>
+  </header>
+
+  <div class="professional-sections">
+    <section aria-labelledby="credentials">
+      <h2 id="credentials">Certifications &amp; credentials</h2>
+      <p class="copy-note">I hold Microsoft Azure certifications.</p>
+      <a class="text-link" href="https://www.linkedin.com/in/ajoyner154/">Credentials and experience on LinkedIn <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects">Projects</h2>
+      <p class="copy-note">I use my home lab to experiment with self-hosting, networking, containers, and automation.</p>
+      <a class="text-link" href="https://github.com/joynerar">Browse my repositories on GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+
+    {blogEnabled && (
+      <section aria-labelledby="writing">
+        <h2 id="writing">Writing</h2>
+        <a class="text-link" href="/writing/">Browse articles <span aria-hidden="true">→</span></a>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .professional-sections {
+    max-width: 1040px;
+  }
+
+  .professional-sections section {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(24px, 4vw, 46px);
+  }
+
+  .professional-sections section:last-child {
+    padding-bottom: 0;
+  }
+
+  h2 {
+    margin-bottom: 16px;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+  }
+</style>
