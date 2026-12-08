@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 async function publish() {
   const [input, config, ...storage] = process.argv.slice(2);
   if (!input || !config || (storage.length && (storage.length !== 2 || storage[0] !== '--r2-base'))) {
-    throw new Error('Usage: pnpm photos:publish <export-dir> <album.json> [--r2-base https://photos.example.com]');
+    throw new Error('Usage: pnpm photos:publish <export-dir> <photo-batch.json> [--r2-base https://photos.example.com]');
   }
 
   const remote = storage[1] ? new URL(storage[1]) : undefined;
@@ -20,10 +20,9 @@ async function publish() {
     throw new Error('The R2 base must be a public HTTPS origin, without a path or credentials.');
   }
 
-  const { slug, title, description, placeholder, photos } = JSON.parse(await readFile(config, 'utf8'));
-  if (typeof slug !== 'string' || !slugPattern.test(slug) || typeof title !== 'string' || !title.trim()
-      || typeof description !== 'string' || !description.trim() || !Array.isArray(photos) || !photos.length) {
-    throw new Error('Provide a lowercase album slug, title, description, and at least one photo.');
+  const { slug, placeholder, photos } = JSON.parse(await readFile(config, 'utf8'));
+  if (typeof slug !== 'string' || !slugPattern.test(slug) || !Array.isArray(photos) || !photos.length) {
+    throw new Error('Provide a lowercase batch slug and at least one photo.');
   }
   const ids = new Set();
   for (const { file, id, alt, credit } of photos) {
@@ -32,7 +31,7 @@ async function publish() {
       throw new Error('Each photo needs an image filename, a unique lowercase id, and descriptive alt text.');
     }
     if (credit && (typeof credit.label !== 'string' || !credit.label.trim() || new URL(credit.url).protocol !== 'https:')) {
-      throw new Error('Photo creditsxx require a label and an HTTPS URL.');
+      throw new Error('Photo credits require a label and an HTTPS URL.');
     }
     ids.add(id);
   }
@@ -63,13 +62,21 @@ async function publish() {
     output.push({ id, alt, credit, variants });
   }
 
-  const manifest = join(root, 'src', 'data', 'albums', slug + '.json');
+  const manifest = remote
+    ? join(root, '.r2-stage', 'manifests', slug + '.json')
+    : join(root, 'src', 'data', 'photos', slug + '.json');
   await mkdir(dirname(manifest), { recursive: true });
   const temporary = manifest + '.' + process.pid + '.tmp';
-  await writeFile(temporary, JSON.stringify({ slug, title, description, placeholder: placeholder === true, photos: output }, null, 2) + '\n');
+  await writeFile(temporary, JSON.stringify({ slug, placeholder: placeholder === true, photos: output }, null, 2) + '\n');
   await rename(temporary, manifest);
   console.log('Prepared ' + output.length + ' photo(s) for ' + slug + '.');
-  if (remote) console.log('Upload .r2-stage/photos/ before deploying this manifest.');
+  if (remote) {
+    const manifests = dirname(manifest);
+    const files = (await readdir(manifests)).filter((file) => file.endsWith('.json')).sort();
+    const batches = await Promise.all(files.map(async (file) => JSON.parse(await readFile(join(manifests, file), 'utf8'))));
+    await writeFile(join(root, '.r2-stage', 'gallery.json'), JSON.stringify(batches.filter((batch) => !batch.placeholder).flatMap((batch) => batch.photos)) + '\n');
+    console.log('Upload .r2-stage/photos/ first, then .r2-stage/gallery.json.');
+  }
 }
 
 publish().catch((error) => {

@@ -6,5 +6,7 @@ export default defineConfig({
   trailingSlash: 'always',
   redirects: {
     '/projects': '/professional/',
+    '/photography/high-country': '/photography/',
+    '/photography/waterline': '/photography/',
   },
 });

@@ -15,37 +15,53 @@ pnpm preview
 pnpm deploy:dry
 ```
 
-The photography pages read their album manifests from `src/data/albums/`. The first photo is the album cover. The sample albums use [Unsplash](https://unsplash.com/license) placeholder images, with source links beneath the photos. Replace or remove the sample manifests and their corresponding `public/photos/` directories when your own albums are ready. Update the bio in `src/pages/about.astro` and add credential or project details in `src/pages/professional.astro`.
+Update the bio in `src/pages/about.astro` and add credential or project details in `src/pages/professional.astro`.
 
-## Publish a Lightroom Cloud album
+## Add photos from Lightroom
 
-1. In Lightroom desktop, select the edited photos and export as JPG in sRGB with the desired crop and a long edge of at least 2200 px when the source allows. Select the smallest metadata option or disable location metadata if Lightroom offers it. Export into the ignored `lightroom-exports/` folder or a folder outside the repo.
-2. Copy `examples/album.json` and edit the slug, title, description, and ordered list of filenames, IDs, and alt text. A unique slug creates an album. Reusing a slug replaces its manifest.
-3. Generate sanitized WebP variants and rebuild.
+| Location | Contents |
+| --- | --- |
+| Lightroom | Original photos and edits |
+| `lightroom-exports/<batch>/` | Private JPG exports and your editable batch JSON. This folder is ignored by Git. |
+| `src/data/photos/<slug>.json` | Generated manifest with photo order, alt text, and image URLs |
+| `public/photos/<slug>/` | Generated WebP files the site serves |
 
-```sh
-pnpm photos:publish lightroom-exports/weekend ./weekend-album.json
+1. Export edited JPGs from Lightroom desktop into `lightroom-exports/weekend/`. Choose sRGB, keep each photo’s desired crop, and use a long edge of at least 2200 px when the source allows. Disable location metadata if Lightroom offers that option.
+2. Copy `examples/photo-batch.json` into the export folder as `batch.json`. Give it a new lowercase, hyphenated `slug` and list each photo’s exact filename, unique lowercase `id` within the batch, and descriptive `alt` text. Use the order you want within the batch. The gallery reads batches in alphabetical slug order, so a `YYYY-MM-` prefix keeps batches in date order.
+3. Generate the public files and preview `/photography/`.
+
+```powershell
+Copy-Item examples/photo-batch.json lightroom-exports/weekend/batch.json
+# Edit batch.json before running the publish command.
+pnpm photos:publish lightroom-exports/weekend lightroom-exports/weekend/batch.json
 pnpm build
 pnpm preview
 ```
 
-The script applies the source orientation, removes EXIF (including GPS), IPTC, XMP, ICC profiles, and comments from published copies, and checks the encoded outputs for metadata. It creates widths up to 480, 960, 1600, and 2200 px without upscaling. The site uses `srcset` and `sizes` so browsers select an appropriate variant. Source exports stay private and separate. Review the pixels and public alt text for details you intend to share. Commit the album manifest and the generated WebPs for static hosting. Versioned filenames keep image updates cache-safe. Old variants can be removed after confirming no current or retained deployment references them.
+4. Commit the generated manifest and WebPs to publish with the site. A new slug adds photos to the same gallery. To update an existing batch, reuse its slug and list every photo you want to keep in that batch, since republishing replaces its manifest.
 
-### Optional R2
+The gallery preserves each photo’s aspect ratio and adjusts the number of columns to the screen. The script applies the source orientation, creates widths up to 480, 960, 1600, and 2200 px without upscaling, and verifies that the WebP copies omit EXIF (including GPS), IPTC, XMP, ICC profiles, and comments. Versioned filenames keep image updates cache-safe. The first published batch automatically hides the [Unsplash](https://unsplash.com/license) sample photos.
 
-For larger collections, configure a bucket with a public custom hostname such as `photos.joyner.fyi`. Use a dedicated bucket for public variants and keep Lightroom originals and R2 credentials outside Git.
+### Publish through Cloudflare R2
+
+Create a dedicated public R2 bucket and connect a custom hostname such as `photos.joyner.fyi`. In the bucket’s [CORS policy](https://developers.cloudflare.com/r2/buckets/cors/), allow `GET` from `https://joyner.fyi` and any preview origins you use, such as `http://localhost:4321`. Keep Lightroom originals and R2 credentials outside the public bucket.
+
+Set `PUBLIC_PHOTO_GALLERY_URL=https://photos.joyner.fyi/gallery.json` in `.env.local` for local preview and in the production build environment. Rebuild and deploy the site once with that setting. The deployed page then fetches the index from R2 when visitors open Photography.
+
+Configure the AWS CLI with an R2 token scoped to the bucket and region `auto`. For each batch, run the following with your bucket name and account ID. Upload the images before replacing `gallery.json`.
 
 ```sh
-pnpm photos:publish lightroom-exports/weekend ./weekend-album.json --r2-base https://photos.joyner.fyi
+pnpm photos:publish lightroom-exports/weekend lightroom-exports/weekend/batch.json --r2-base https://photos.joyner.fyi
 aws s3 sync .r2-stage/photos/ s3://YOUR_BUCKET/photos/ --endpoint-url https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com --cache-control "public,max-age=31536000,immutable"
+aws s3 cp .r2-stage/gallery.json s3://YOUR_BUCKET/gallery.json --endpoint-url https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com --content-type application/json --cache-control "no-cache"
 ```
 
-Configure the AWS CLI with a scoped R2 token and region `auto`. Upload first, confirm the generated URLs work, then commit the manifest and deploy the site. Existing albums can mix static and R2 images. No upload occurs during the local photo command or site build.
+Keep `.r2-stage/manifests/` with your local backups. Each import uses those manifests to rebuild the complete gallery index. If you change computers, restore that folder or reprocess all batches before replacing `gallery.json`. Once the gallery URL is configured, photo updates require only an R2 upload.
 
 ## Deploy to Cloudflare Workers
 
 1. Create or use `joynerar/joyner.fyi` on GitHub and push this project when authorized. GitHub Actions checks types and builds the site. For automatic deployment, connect the repository in Workers Builds, use Node 24, set the build command to `pnpm install --frozen-lockfile && pnpm build` and the deploy command to `pnpm deploy`. For manual deployment, authenticate with Wrangler, build locally, and run `pnpm deploy`.
-2. Check the `workers.dev` preview, including an album path and a missing page.
+2. Check the `workers.dev` preview, including `/photography/` and a missing page.
 3. In Cloudflare Workers & Pages, open the Worker and add `joyner.fyi` under Settings → Domains & Routes → Custom Domain. Review the current web record for the apex and back up the DNS zone before connecting the hostname. Resolve any apex web record conflict deliberately. Preserve all mail records, including MX, SPF, DKIM, DMARC, and any mail-specific hostnames. Confirm the existing mail records after attaching the domain. The checked-in Wrangler config leaves custom-domain attachment to this step.
 
 References: [Astro on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/), [Workers custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), [R2 with the AWS CLI](https://developers.cloudflare.com/r2/examples/aws/aws-cli/).

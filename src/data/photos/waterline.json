@@ -1,7 +1,5 @@
 {
   "slug": "waterline",
-  "title": "Waterline",
-  "description": "A sample waterscape album for the portfolio layout.",
   "placeholder": true,
   "photos": [
     {

@@ -1,11 +1,106 @@
 ---
 import Base from '../../layouts/Base.astro';
-import AlbumCard from '../../components/AlbumCard.astro';
-import { albums } from '../../lib/photos';
+import Photo from '../../components/Photo.astro';
+import { photos, showingSamples } from '../../lib/photos';
+
+const sizes = '(max-width: 660px) calc(100vw - 28px), (max-width: 900px) calc(50vw - 35px), (max-width: 1296px) calc(33.333vw - 46.667px), 386px';
+const galleryUrl = import.meta.env.PUBLIC_PHOTO_GALLERY_URL;
 ---
-<Base title="Photography">
-  <div class="page-intro"><h1>Photography</h1>
-    {albums.some(({ placeholder }) => placeholder) && <p>Albums marked as samples contain placeholder photography.</p>}
-  </div>
-  <section class="album-grid" aria-label="Photography albums">{albums.map((album) => <AlbumCard album={album} />)}</section>
+<Base title="Photography" description="A photo gallery by Adam Joyner.">
+  <header class="page-intro">
+    <h1>Photography</h1>
+    <a class="text-link" href="https://www.instagram.com/arm.joyner.photo/">
+      Instagram @arm.joyner.photo <span aria-hidden="true">↗</span>
+    </a>
+    {!galleryUrl && showingSamples && <p>This gallery currently contains sample photographs.</p>}
+    {galleryUrl && <p id="gallery-status" role="status">Loading photos…</p>}
+  </header>
+
+  {galleryUrl ? (
+    <section class="gallery" aria-label="Photo gallery" data-gallery-url={galleryUrl} data-sizes={sizes}></section>
+  ) : photos.length > 0 && (
+    <section class="gallery" aria-label="Photo gallery">
+      {photos.map((photo, index) => (
+        <figure>
+          <Photo photo={photo} sizes={sizes} eager={index === 0} />
+          {photo.credit && <figcaption><a href={photo.credit.url}>{photo.credit.label}</a></figcaption>}
+        </figure>
+      ))}
+    </section>
+  )}
 </Base>
+
+<script>
+  import type { Photo } from '../../lib/photos';
+
+  const gallery = document.querySelector<HTMLElement>('[data-gallery-url]');
+  const status = document.querySelector<HTMLElement>('#gallery-status');
+
+  if (gallery?.dataset.galleryUrl && status) {
+    try {
+      const response = await fetch(gallery.dataset.galleryUrl);
+      if (!response.ok) throw new Error('Gallery request failed');
+      const photos: Photo[] = await response.json();
+      const figures = photos.map(({ alt, variants, credit }, index) => {
+        const figure = document.createElement('figure');
+        const img = document.createElement('img');
+        const fallback = variants.find(({ width }) => width >= 960) ?? variants.at(-1)!;
+        img.alt = alt;
+        img.width = fallback.width;
+        img.height = fallback.height;
+        img.loading = index === 0 ? 'eager' : 'lazy';
+        img.decoding = 'async';
+        img.sizes = gallery.dataset.sizes ?? '';
+        img.srcset = variants.map(({ src, width }) => `${src} ${width}w`).join(', ');
+        img.src = fallback.src;
+        figure.append(img);
+        if (credit && new URL(credit.url).protocol === 'https:') {
+          const caption = document.createElement('figcaption');
+          const link = document.createElement('a');
+          link.href = credit.url;
+          link.textContent = credit.label;
+          caption.append(link);
+          figure.append(caption);
+        }
+        return figure;
+      });
+      gallery.append(...figures);
+      status.textContent = photos.length ? '' : 'No photos have been added yet.';
+    } catch {
+      status.textContent = 'The gallery is temporarily unavailable.';
+    }
+  }
+</script>
+
+<style>
+  .gallery {
+    columns: 3;
+    column-gap: 22px;
+  }
+
+  .gallery :global(figure) {
+    break-inside: avoid;
+    margin: 0 0 22px;
+  }
+
+  .gallery :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #29352e;
+  }
+
+  .gallery :global(figcaption) {
+    margin-top: 5px;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .gallery { columns: 2; }
+  }
+
+  @media (max-width: 660px) {
+    .gallery { columns: 1; }
+  }
+</style>
