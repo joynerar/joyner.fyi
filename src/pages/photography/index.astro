@@ -13,24 +13,37 @@ const galleryUrl = import.meta.env.PUBLIC_PHOTO_GALLERY_URL;
     <a class="text-link" href="https://www.instagram.com/arm.joyner.photo/">
       Instagram @arm.joyner.photo <span aria-hidden="true">↗</span>
     </a>
-    {!galleryUrl && showingSamples && <p>This gallery currently contains sample photographs.</p>}
-    {galleryUrl && <p id="gallery-status" role="status">Loading photos…</p>}
   </header>
 
-  {galleryUrl ? (
-    <section class="gallery" aria-label="Photo gallery" data-gallery-url={galleryUrl} data-sizes={sizes}></section>
-  ) : photos.length > 0 && (
-    <section class="gallery" aria-label="Photo gallery">
-      {photos.map((photo, index) => (
-        <figure>
-          <button type="button" class="photo-trigger" aria-haspopup="dialog">
-            <Photo photo={photo} sizes={sizes} eager={index === 0} />
-          </button>
-          {photo.credit && <figcaption><a href={photo.credit.url}>{photo.credit.label}</a></figcaption>}
-        </figure>
-      ))}
+  <section class="gear" aria-labelledby="gear-heading">
+    <h2 id="gear-heading">Gear</h2>
+    <ul>
+      <li>Sony A7C</li>
+      <li>Tamron 28–75mm f/2.8</li>
+      <li>Tamron 70–200mm f/2.8</li>
+      <li>Sigma 85mm f/1.4</li>
+      <li>Retropia Disposable Camera 32mm f/11</li>
+    </ul>
+  </section>
+
+  {(galleryUrl || photos.length > 0) && (
+    <section class="gallery-section" aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading">Gallery</h2>
+      {!galleryUrl && showingSamples && <p class="copy-note">This gallery currently contains sample photographs.</p>}
+      {galleryUrl && <p class="copy-note" id="gallery-status" role="status">Loading photos…</p>}
+      <div class="gallery" data-gallery-url={galleryUrl} data-sizes={galleryUrl ? sizes : undefined}>
+        {!galleryUrl && photos.map((photo, index) => (
+          <figure>
+            <button type="button" class="photo-trigger" aria-haspopup="dialog">
+              <Photo photo={photo} sizes={sizes} eager={index === 0} />
+            </button>
+            {photo.credit && <figcaption><a href={photo.credit.url}>{photo.credit.label}</a></figcaption>}
+          </figure>
+        ))}
+      </div>
     </section>
   )}
+
   <PhotoViewer />
 </Base>
 
@@ -82,6 +95,27 @@ const galleryUrl = import.meta.env.PUBLIC_PHOTO_GALLERY_URL;
 </script>
 
 <style>
+  .gear,
+  .gallery-section {
+    border-top: 1px solid var(--line);
+    padding-top: clamp(24px, 4vw, 46px);
+  }
+
+  .gallery-section {
+    margin-top: clamp(24px, 4vw, 46px);
+  }
+
+  .gallery-section h2 {
+    margin-bottom: 22px;
+  }
+
+  .gear ul {
+    margin: 12px 0 0;
+    padding-inline-start: 1.25em;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
   .gallery {
     columns: 3;
     column-gap: 22px;
