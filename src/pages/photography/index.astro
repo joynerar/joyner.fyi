@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
+import PhotoViewer from '../../components/PhotoViewer.astro';
 import { photos, showingSamples } from '../../lib/photos';
 
 const sizes = '(max-width: 660px) calc(100vw - 28px), (max-width: 900px) calc(50vw - 35px), (max-width: 1296px) calc(33.333vw - 46.667px), 386px';
@@ -22,12 +23,15 @@ const galleryUrl = import.meta.env.PUBLIC_PHOTO_GALLERY_URL;
     <section class="gallery" aria-label="Photo gallery">
       {photos.map((photo, index) => (
         <figure>
-          <Photo photo={photo} sizes={sizes} eager={index === 0} />
+          <button type="button" class="photo-trigger" data-full-src={photo.variants.at(-1)?.src} aria-haspopup="dialog">
+            <Photo photo={photo} sizes={sizes} eager={index === 0} />
+          </button>
           {photo.credit && <figcaption><a href={photo.credit.url}>{photo.credit.label}</a></figcaption>}
         </figure>
       ))}
     </section>
   )}
+  <PhotoViewer />
 </Base>
 
 <script>
@@ -43,6 +47,7 @@ const galleryUrl = import.meta.env.PUBLIC_PHOTO_GALLERY_URL;
       const photos: Photo[] = await response.json();
       const figures = photos.map(({ alt, variants, credit }, index) => {
         const figure = document.createElement('figure');
+        const button = document.createElement('button');
         const img = document.createElement('img');
         const fallback = variants.find(({ width }) => width >= 960) ?? variants.at(-1)!;
         img.alt = alt;
@@ -53,7 +58,12 @@ const galleryUrl = import.meta.env.PUBLIC_PHOTO_GALLERY_URL;
         img.sizes = gallery.dataset.sizes ?? '';
         img.srcset = variants.map(({ src, width }) => `${src} ${width}w`).join(', ');
         img.src = fallback.src;
-        figure.append(img);
+        button.type = 'button';
+        button.className = 'photo-trigger';
+        button.dataset.fullSrc = variants.at(-1)?.src ?? fallback.src;
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.append(img);
+        figure.append(button);
         if (credit && new URL(credit.url).protocol === 'https:') {
           const caption = document.createElement('figcaption');
           const link = document.createElement('a');
@@ -88,6 +98,20 @@ const galleryUrl = import.meta.env.PUBLIC_PHOTO_GALLERY_URL;
     width: 100%;
     height: auto;
     background: #29352e;
+  }
+
+  .gallery :global(.photo-trigger) {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .gallery :global(.photo-trigger:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
   }
 
   .gallery :global(figcaption) {

@@ -1,0 +1,139 @@
+<dialog class="photo-viewer" aria-label="Expanded photo">
+  <div class="viewer-layout">
+    <header class="viewer-toolbar">
+      <span class="viewer-position" role="status"></span>
+      <button type="button" data-action="close" autofocus>Close <span aria-hidden="true">×</span></button>
+    </header>
+    <div class="viewer-stage">
+      <img alt="" />
+    </div>
+    <nav class="viewer-navigation" aria-label="Photo navigation">
+      <button type="button" data-action="previous"><span aria-hidden="true">←</span> Previous</button>
+      <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.photo-viewer')!;
+  const stage = viewer.querySelector<HTMLElement>('.viewer-stage')!;
+  const image = stage.querySelector('img')!;
+  const position = viewer.querySelector<HTMLElement>('.viewer-position')!;
+  const previous = viewer.querySelector<HTMLButtonElement>('[data-action="previous"]')!;
+  const next = viewer.querySelector<HTMLButtonElement>('[data-action="next"]')!;
+  const close = viewer.querySelector<HTMLButtonElement>('[data-action="close"]')!;
+
+  let photos: HTMLButtonElement[] = [];
+  let current = 0;
+  let touchStart: Touch | undefined;
+
+  function showPhoto(index: number) {
+    current = (index + photos.length) % photos.length;
+    const button = photos[current];
+    const thumbnail = button.querySelector('img')!;
+    image.alt = thumbnail.alt;
+    stage.style.setProperty('--photo-ratio', String(thumbnail.width && thumbnail.height ? thumbnail.width / thumbnail.height : 1));
+    image.src = button.dataset.fullSrc ?? thumbnail.src;
+    position.textContent = `${current + 1} of ${photos.length}`;
+  }
+
+  document.querySelector('.gallery')?.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('.photo-trigger');
+    if (!button) return;
+    photos = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery .photo-trigger'));
+    previous.disabled = next.disabled = photos.length < 2;
+    showPhoto(photos.indexOf(button));
+    viewer.showModal();
+  });
+
+  close.addEventListener('click', () => viewer.close());
+  previous.addEventListener('click', () => showPhoto(current - 1));
+  next.addEventListener('click', () => showPhoto(current + 1));
+
+  viewer.addEventListener('keydown', (event) => {
+    if (photos.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+
+  stage.addEventListener('touchstart', (event) => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+  }, { passive: true });
+
+  stage.addEventListener('touchcancel', () => { touchStart = undefined; });
+  stage.addEventListener('touchend', (event) => {
+    const start = touchStart;
+    touchStart = undefined;
+    if (!start || photos.length < 2) return;
+    const end = Array.from(event.changedTouches).find(({ identifier }) => identifier === start.identifier);
+    if (!end) return;
+    const horizontal = end.clientX - start.clientX;
+    const vertical = end.clientY - start.clientY;
+    if (Math.abs(horizontal) > 50 && Math.abs(horizontal) > Math.abs(vertical) * 1.5) {
+      showPhoto(current + (horizontal < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+</script>
+
+<style>
+  .photo-viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: #141513;
+    color: #f5f2e9;
+    overscroll-behavior: contain;
+  }
+
+  .photo-viewer::backdrop { background: #141513; }
+  :global(html:has(.photo-viewer[open])) { overflow: hidden; }
+
+  .viewer-layout {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    gap: 12px;
+  }
+
+  .viewer-toolbar, .viewer-navigation { display: flex; align-items: center; gap: 8px; }
+  .viewer-navigation { justify-content: center; }
+  .viewer-position { margin-inline-end: auto; color: var(--muted); }
+
+  button {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .viewer-stage {
+    display: flex;
+    overflow: hidden;
+    container-type: size;
+    touch-action: pan-y;
+  }
+
+  img {
+    display: block;
+    flex: none;
+    width: min(100cqw, 100cqh * var(--photo-ratio, 1));
+    height: auto;
+    aspect-ratio: var(--photo-ratio, 1);
+    object-fit: contain;
+    margin: auto;
+  }
+</style>
