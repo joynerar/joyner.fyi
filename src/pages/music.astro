@@ -2,9 +2,17 @@
 import { Image } from 'astro:assets';
 import guitarPhoto from '../assets/music/solo-performance.webp';
 import bandPhoto from '../assets/music/harbor-static-live.webp';
+import pianoPhoto from '../assets/music/piano-live.webp';
+import bassPhoto from '../assets/music/bass-live.webp';
+import leadGuitarPhoto from '../assets/music/lead-guitar-live.webp';
 import Base from '../layouts/Base.astro';
 
 const bandPage = 'https://www.ashleyboycemusic.com/harbor-static';
+const fillInPhotos = [
+  { src: pianoPhoto, alt: 'Adam singing into a microphone while playing a keyboard', position: 'center 26%' },
+  { src: bassPhoto, alt: 'Adam playing electric bass under blue and purple stage lights' },
+  { src: leadGuitarPhoto, alt: 'Adam playing a white electric guitar with a band under green stage lights' },
+];
 ---
 <Base title="Music" description="Music by Adam Joyner, including solo acoustic performances and Harbor Static.">
   <header class="page-intro">
@@ -14,10 +22,13 @@ const bandPage = 'https://www.ashleyboycemusic.com/harbor-static';
     </a>
   </header>
 
-  <section class="performance" aria-labelledby="solo-acoustic">
+  <section class="music-section performance" aria-labelledby="solo-acoustic">
     <div>
       <h2 id="solo-acoustic">Solo Acoustic</h2>
-      <p class="copy-note">I play solo acoustic sets on guitar and vocals.</p>
+      <p class="copy-note">My solo sets are mostly rock and grunge, played on acoustic guitar. I cover bands like Incubus, Pearl Jam, Coldplay, Fleetwood Mac and more!</p>
+      <a class="text-link" href="/music/song-list/">
+        View solo acoustic song list <span aria-hidden="true">→</span>
+      </a>
     </div>
     <Image
       class="music-photo portrait"
@@ -30,10 +41,10 @@ const bandPage = 'https://www.ashleyboycemusic.com/harbor-static';
     />
   </section>
 
-  <section class="performance" aria-labelledby="harbor-static">
+  <section class="music-section performance" aria-labelledby="harbor-static">
     <div>
       <h2 id="harbor-static">Harbor Static</h2>
-      <p class="copy-note">We play rock and alternative covers from the ’90s and early 2000s.</p>
+      <p class="copy-note">My cover band group. We play rock and alternative covers from the '90s, early 2000sm and more.</p>
       <a class="text-link" href={bandPage}>
         Set list and booking <span aria-hidden="true">↗</span>
       </a>
@@ -47,6 +58,24 @@ const bandPage = 'https://www.ashleyboycemusic.com/harbor-static';
       alt="Three Harbor Static musicians performing on an outdoor stage with microphones and acoustic guitars"
     />
   </section>
+
+  <section class="music-section" aria-labelledby="other-music">
+    <h2 id="other-music">Other Music</h2>
+    <p class="copy-note">I’m available to fill in on piano, bass, or lead guitar.</p>
+    <div class="role-photos">
+      {fillInPhotos.map(({ src, alt, position }) => (
+        <Image
+          class="music-photo"
+          src={src}
+          width={600}
+          widths={[360, 600, 840, 1200]}
+          sizes="(max-width: 660px) calc(100vw - 28px), (max-width: 1170px) 30vw, 336px"
+          alt={alt}
+          style={{ objectPosition: position }}
+        />
+      ))}
+    </div>
+  </section>
 </Base>
 
 <style>
@@ -55,12 +84,15 @@ const bandPage = 'https://www.ashleyboycemusic.com/harbor-static';
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     align-items: center;
     gap: clamp(24px, 5vw, 64px);
+  }
+
+  .music-section {
     max-width: 1040px;
     border-top: 1px solid var(--line);
     padding-top: clamp(24px, 4vw, 46px);
   }
 
-  .performance + .performance {
+  .music-section + .music-section {
     margin-top: clamp(24px, 4vw, 46px);
   }
 
@@ -77,8 +109,21 @@ const bandPage = 'https://www.ashleyboycemusic.com/harbor-static';
     object-position: center 10%;
   }
 
+  .role-photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .role-photos .music-photo {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
   @media (max-width: 660px) {
-    .performance {
+    .performance,
+    .role-photos {
       grid-template-columns: minmax(0, 1fr);
     }
   }
