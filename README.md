@@ -48,12 +48,19 @@ Create a dedicated public R2 bucket and connect a custom hostname such as `photo
 
 Set `PUBLIC_PHOTO_GALLERY_URL=https://photos.joyner.fyi/gallery.json` in `.env.local` for local preview and in the production build environment. Rebuild and deploy the site once with that setting. The deployed page then fetches the index from R2 when visitors open Photography.
 
-Configure the AWS CLI with an R2 token scoped to the bucket and region `auto`. For each batch, run the following with your bucket name and account ID. Upload the images before replacing `gallery.json`.
+From the repo root, sign in to Cloudflare with the installed Wrangler CLI by running `.\node_modules\.bin\wrangler.cmd login`. Prepare each new batch with `pnpm photos:publish lightroom-exports/weekend lightroom-exports/weekend/batch.json --r2-base https://photos.joyner.fyi`, substituting its export folder and JSON path. Then run the upload commands below. They upload the images before replacing `gallery.json`.
 
-```sh
-pnpm photos:publish lightroom-exports/weekend lightroom-exports/weekend/batch.json --r2-base https://photos.joyner.fyi
-aws s3 sync .r2-stage/photos/ s3://YOUR_BUCKET/photos/ --endpoint-url https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com --cache-control "public,max-age=31536000,immutable"
-aws s3 cp .r2-stage/gallery.json s3://YOUR_BUCKET/gallery.json --endpoint-url https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com --content-type application/json --cache-control "no-cache"
+```powershell
+$stage = (Resolve-Path -LiteralPath '.r2-stage' -ErrorAction Stop).Path
+$index = Get-Item -LiteralPath (Join-Path $stage 'gallery.json') -ErrorAction Stop
+$photos = Get-ChildItem -LiteralPath (Join-Path $stage 'photos') -File -Recurse -Filter '*.webp' -ErrorAction Stop
+foreach ($photo in $photos) {
+    $key = $photo.FullName.Substring($stage.Length + 1).Replace('\', '/')
+    .\node_modules\.bin\wrangler.cmd r2 object put "photos-joyner-fyi/$key" --remote --file $photo.FullName --content-type 'image/webp' --cache-control 'public,max-age=31536000,immutable'
+    if ($LASTEXITCODE -ne 0) { throw "Upload failed for $key" }
+}
+.\node_modules\.bin\wrangler.cmd r2 object put 'photos-joyner-fyi/gallery.json' --remote --file $index.FullName --content-type 'application/json' --cache-control 'no-cache'
+if ($LASTEXITCODE -ne 0) { throw 'Gallery index upload failed' }
 ```
 
 Keep `.r2-stage/manifests/` with your local backups. Each import uses those manifests to rebuild the complete gallery index. If you change computers, restore that folder or reprocess all batches before replacing `gallery.json`. Once the gallery URL is configured, photo updates require only an R2 upload.
