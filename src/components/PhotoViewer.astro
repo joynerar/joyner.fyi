@@ -27,13 +27,25 @@
   let current = 0;
   let touchStart: Touch | undefined;
 
+  function updateImageSize() {
+    const width = Math.ceil(image.getBoundingClientRect().width);
+    if (width > 0) image.sizes = `${width}px`;
+  }
+
+  new ResizeObserver(() => {
+    if (viewer.open) updateImageSize();
+  }).observe(stage);
+
   function showPhoto(index: number) {
     current = (index + photos.length) % photos.length;
-    const button = photos[current];
-    const thumbnail = button.querySelector('img')!;
+    const thumbnail = photos[current].querySelector('img')!;
+    const width = Number(thumbnail.getAttribute('width'));
+    const height = Number(thumbnail.getAttribute('height'));
     image.alt = thumbnail.alt;
-    stage.style.setProperty('--photo-ratio', String(thumbnail.width && thumbnail.height ? thumbnail.width / thumbnail.height : 1));
-    image.src = button.dataset.fullSrc ?? thumbnail.src;
+    stage.style.setProperty('--photo-ratio', String(width && height ? width / height : 1));
+    updateImageSize();
+    image.srcset = thumbnail.srcset;
+    image.src = thumbnail.currentSrc || thumbnail.src;
     position.textContent = `${current + 1} of ${photos.length}`;
   }
 
@@ -42,8 +54,8 @@
     if (!button) return;
     photos = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery .photo-trigger'));
     previous.disabled = next.disabled = photos.length < 2;
-    showPhoto(photos.indexOf(button));
     viewer.showModal();
+    showPhoto(photos.indexOf(button));
   });
 
   close.addEventListener('click', () => viewer.close());
